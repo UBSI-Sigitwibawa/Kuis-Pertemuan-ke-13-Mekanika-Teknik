@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Kuis Mekanika Teknik - Pertemuan 13</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #eef2f7;
+    margin: 0;
+    padding: 20px;
+    color: #1a2b4c;
+  }
+  .container {
+    max-width: 760px;
+    margin: 0 auto;
+    background: #fff;
+    border-radius: 14px;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.12);
+    overflow: hidden;
+  }
+  .header {
+    background: linear-gradient(135deg, #15356e, #1d4d99);
+    color: #fff;
+    padding: 26px 30px;
+  }
+  .header h1 { margin: 0 0 4px; font-size: 22px; }
+  .header p { margin: 0; font-size: 14px; opacity: 0.9; }
+  .body-pad { padding: 28px 30px; }
+  label { display: block; font-weight: 600; margin: 14px 0 6px; font-size: 14px; }
+  input[type=text], input[type=date] {
+    width: 100%; padding: 10px 12px; border: 1px solid #c7d2e0;
+    border-radius: 8px; font-size: 14px;
+  }
+  button {
+    background: #1d4d99; color: #fff; border: none; padding: 12px 22px;
+    border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer;
+    margin-top: 22px;
+  }
+  button:hover { background: #15356e; }
+  button:disabled { background: #aab8cf; cursor: not-allowed; }
+  .progress-wrap {
+    background: #e4e9f2; height: 8px; border-radius: 4px; margin-bottom: 22px; overflow: hidden;
+  }
+  .progress-bar { height: 100%; background: #1d4d99; width: 0%; transition: width .3s; }
+  .q-meta { font-size: 13px; color: #5b6c8a; margin-bottom: 8px; font-weight: 600; }
+  .q-text { font-size: 17px; margin-bottom: 18px; line-height: 1.5; }
+  .option {
+    display: block; padding: 13px 16px; border: 1.5px solid #d3dcec;
+    border-radius: 9px; margin-bottom: 10px; cursor: pointer; transition: .15s;
+    font-size: 14.5px;
+  }
+  .option:hover { background: #f3f6fb; }
+  .option.selected { border-color: #1d4d99; background: #e9f0ff; font-weight: 600; }
+  .nav-row { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+  .hidden { display: none; }
+  .identity-summary {
+    background: #f5f8fc; border: 1px solid #d3dcec; border-radius: 10px;
+    padding: 14px 18px; margin-bottom: 22px; font-size: 14px;
+  }
+  .identity-summary div { margin-bottom: 4px; }
+  .result-score {
+    text-align: center; padding: 30px 0;
+  }
+  .result-score .num { font-size: 52px; font-weight: 800; color: #1d4d99; }
+  .result-score .label { font-size: 15px; color: #5b6c8a; margin-top: 4px; }
+  table.review { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 13.5px; }
+  table.review th, table.review td { border: 1px solid #dde4ef; padding: 8px 10px; text-align: left; vertical-align: top; }
+  table.review th { background: #f0f4fa; }
+  .correct-cell { color: #1f8f4a; font-weight: 600; }
+  .wrong-cell { color: #c0392b; font-weight: 600; }
+  .locked-box {
+    text-align: center; padding: 40px 20px; color: #5b6c8a;
+  }
+  .locked-box .icon { font-size: 46px; margin-bottom: 14px; }
+  .note { font-size: 12.5px; color: #7a88a3; margin-top: 6px; }
+  @media print {
+    body { background: #fff; padding: 0; }
+    .container { box-shadow: none; border-radius: 0; }
+    button, .no-print { display: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <h1>Kuis Mekanika Teknik — Pertemuan 13</h1>
+    <p>Pembahasan Latihan Soal Fisika: Kinematika & Kesetimbangan Gaya</p>
+  </div>
+
+  <div class="body-pad">
+
+    <!-- LOCKED SCREEN -->
+    <div id="screen-locked" class="hidden">
+      <div class="locked-box">
+        <div class="icon">🔒</div>
+        <h3>Kuis sudah pernah dikerjakan</h3>
+        <p>Sistem mencatat NIM ini telah menyelesaikan kuis sebanyak satu kali.<br>
+        Setiap mahasiswa hanya dapat mengerjakan kuis ini satu kali.</p>
+      </div>
+    </div>
+
+    <!-- IDENTITY SCREEN -->
+    <div id="screen-identity">
+      <label>Nama Lengkap</label>
+      <input type="text" id="inpNama" placeholder="Masukkan nama lengkap">
+
+      <label>NIM</label>
+      <input type="text" id="inpNim" placeholder="Masukkan NIM">
+
+      <label>Kelas</label>
+      <input type="text" id="inpKelas" placeholder="Masukkan kelas">
+
+      <label>Tanggal</label>
+      <input type="date" id="inpTanggal">
+
+      <p class="note">Catatan: Kuis terdiri dari 30 soal acak, hanya dapat dikerjakan satu kali per NIM. Setelah selesai, hasil dapat disimpan sebagai PDF.</p>
+
+      <button id="btnStart">Mulai Kuis</button>
+    </div>
+
+    <!-- QUIZ SCREEN -->
+    <div id="screen-quiz" class="hidden">
+      <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+      <div class="q-meta" id="qMeta"></div>
+      <div class="q-text" id="qText"></div>
+      <div id="qOptions"></div>
+      <div class="nav-row">
+        <button id="btnNext" disabled>Selanjutnya</button>
+      </div>
+    </div>
+
+    <!-- RESULT SCREEN -->
+    <div id="screen-result" class="hidden">
+      <div class="identity-summary" id="resultIdentity"></div>
+      <div class="result-score">
+        <div class="num" id="resultNum">0/30</div>
+        <div class="label">Jawaban Benar</div>
+      </div>
+      <button id="btnPrint" class="no-print">Simpan sebagai PDF</button>
+      <table class="review" id="reviewTable"></table>
+    </div>
+
+  </div>
+</div>
+
+<script>
+/* ================= BANK SOAL (30 soal) ================= */
+const bankSoal = [
+{q:"Definisi kecepatan rata-rata adalah rasio dari...", opts:["Jarak total terhadap waktu tempuh total","Percepatan terhadap waktu","Gaya terhadap massa","Posisi akhir terhadap posisi awal"], correct:0},
+{q:"Pada grafik v-t (kecepatan vs waktu), luas area di bawah kurva merepresentasikan...", opts:["Percepatan","Jarak/perpindahan","Gaya","Energi kinetik"], correct:1},
+{q:"Pada grafik s-t (jarak vs waktu), gradien (kemiringan) garis singgung pada suatu titik menunjukkan...", opts:["Percepatan sesaat","Kecepatan sesaat","Jarak total","Waktu tempuh"], correct:1},
+{q:"Syarat kesetimbangan statis pada benda diam adalah...", opts:["ΣF = ma","ΣF = 0","ΣF = mg","ΣF = maksimum"], correct:1},
+{q:"Pada kesetimbangan gaya konkuren (3 gaya), kondisi geometris yang harus terpenuhi adalah...", opts:["Gaya-gaya membentuk garis lurus","Gaya-gaya membentuk poligon tertutup","Gaya-gaya saling tegak lurus","Gaya-gaya memiliki besar yang sama"], correct:1},
+{q:"Sebuah mobil bergerak dari A ke B melalui C dan D, dengan C di tengah AB. Fase manakah yang menggunakan kecepatan v0?", opts:["C ke D","D ke B","A ke C","A ke B langsung"], correct:2},
+{q:"Dalam soal mobil A-C-D-B, jika waktu tempuh C ke D adalah setengah dari waktu tempuh C ke B, maka rumus kecepatan rata-rata total V adalah...", opts:["V = (v0+v1+v2)/3","V = 2v0(v1+v2)/(v1+v2+2v0)","V = v0+v1+v2","V = S/(t1+t2) tanpa substitusi lain"], correct:1},
+{q:"Pada pemodelan grafik v-t berbentuk trapesium, jika a_percepatan = 5 m/s², kecepatan puncak pada waktu tk adalah...", opts:["5tk","tk/5","5/tk","tk²"], correct:0},
+{q:"Diketahui V rata-rata = 20 m/s dan t_total = 25 detik. Maka jarak total (S) yang ditempuh adalah...", opts:["250 m","500 m","125 m","1000 m"], correct:1},
+{q:"Dari persamaan tk² - 25tk + 100 = 0 diperoleh akar tk=5 dan tk=20. Mengapa tk=20 ditolak?", opts:["Karena nilainya terlalu kecil","Karena total waktu percepatan dan perlambatan akan melebihi waktu total 25 detik","Karena persamaan tidak bisa difaktorkan","Karena kecepatan menjadi negatif"], correct:1},
+{q:"Berdasarkan soal grafik v-t trapesium tersebut, berapa lama waktu kecepatan konstan berlangsung?", opts:["5 detik","10 detik","15 detik","20 detik"], correct:2},
+{q:"Pada grafik s-t berbentuk S (sigmoid), jika titik awal (0,0) dan titik akhir (20,2), maka kecepatan rata-rata perjalanan adalah...", opts:["0,1 m/s","0,25 m/s","2 m/s","20 m/s"], correct:0},
+{q:"Kecepatan maksimum (sesaat) pada grafik s-t dicari dengan cara...", opts:["Membagi jarak total dengan waktu total","Mencari kemiringan garis singgung paling curam pada kurva","Mengalikan jarak dengan waktu","Menjumlahkan seluruh kecepatan sesaat"], correct:1},
+{q:"Pada sistem katrol dengan beban 200 kg, gaya berat W dihitung dengan rumus...", opts:["W = m / g","W = m × g","W = m + g","W = g / m"], correct:1},
+{q:"Pada anatomi sistem katrol, sudut θ yang dibentuk tali AC terhadap garis horizontal AB adalah...", opts:["30°","45°","60°","90°"], correct:0},
+{q:"Mengapa diameter katrol B 'diabaikan' dalam analisis soal sistem katrol tersebut?", opts:["Agar katrol B bisa dianggap sebagai satu titik pertemuan tali", "Agar gaya P menjadi nol","Agar beban W diabaikan","Agar sudut θ menjadi 90°"], correct:0},
+{q:"Dalam Diagram Benda Bebas (DBB) sistem katrol, gaya pada tali (T dan P) selalu digambarkan...", opts:["Mendorong menuju titik pertemuan","Menarik menjauhi titik pertemuan","Sejajar dengan beban","Tegak lurus terhadap beban"], correct:1},
+{q:"Gaya berat W = mg pada DBB selalu digambarkan mengarah...", opts:["Ke atas","Ke samping","Lurus ke pusat bumi (ke bawah)","Sesuai arah tali"], correct:2},
+{q:"Pada analisis kesetimbangan sumbu-X (ΣFx = 0) untuk dua tali T1 dan T2 dengan sudut 30° dan 75°, persamaan yang benar adalah...", opts:["T1×sin(30°) = T2×sin(75°)","T2×cos(75°) − T1×cos(30°) = 0","T1 + T2 = 0","T1×cos(30°) + T2×cos(75°) = 0"], correct:1},
+{q:"Dari persamaan T2×cos(75°) = T1×cos(30°) diperoleh T2 = 3.34×T1. Rasio apa yang menghasilkan angka 3.34 tersebut?", opts:["sin(30°)/sin(75°)","cos(30°)/cos(75°)","tan(30°)/tan(75°)","cos(75°)/cos(30°)"], correct:1},
+{q:"Pada analisis sumbu-Y (ΣFy = 0), persamaan kesetimbangan vertikal yang benar adalah...", opts:["T1y − T2y = W","T1y + T2y − W = 0","T1y = T2y","T1y × T2y = W"], correct:1},
+{q:"Dari hasil hitungan 3.73×T1 = 1962, diperoleh nilai T1 sebesar...", opts:["200 N","526 N","1756.84 N","1962 N"], correct:1},
+{q:"Karena P = T2, maka besar gaya tarik P yang diperlukan untuk mempertahankan kesetimbangan adalah...", opts:["526 N","1962 N","1756.84 N","200 N"], correct:2},
+{q:"Mengapa gaya tarik P dianggap sama dengan T2 pada sistem katrol ini?", opts:["Karena tali yang sama melewati katrol B sehingga tegangannya identik di kedua sisi","Karena P dan T2 memiliki sudut yang sama","Karena P lebih besar dari T2","Karena keduanya adalah gaya berat"], correct:0},
+{q:"Langkah pertama dalam pendekatan pemecahan masalah fisika menurut materi ini adalah...", opts:["Langsung menghitung secara matematis","Menerjemahkan skenario dunia nyata menjadi model visual (grafik atau DBB)","Menghafal rumus","Mengabaikan satuan pengukuran"], correct:1},
+{q:"Konsep 'konkurensi' gaya dalam kesetimbangan statis berarti...", opts:["Gaya-gaya saling tegak lurus","Garis kerja gaya-gaya bertemu pada satu titik","Semua gaya memiliki besar yang sama","Gaya-gaya bekerja pada waktu yang berbeda"], correct:1},
+{q:"Pada grafik v-t trapesium, fase manakah yang menjadi fokus utama yang dicari nilainya pada soal tersebut?", opts:["Fase percepatan","Fase perlambatan","Fase kecepatan konstan","Fase awal diam"], correct:2},
+{q:"Rumus luas trapesium yang digunakan untuk menghitung jarak total (S) pada grafik v-t adalah...", opts:["S = panjang × lebar","S = ½ × (sisi bawah + sisi atas) × tinggi","S = π × r²","S = ½ × alas × tinggi (segitiga)"], correct:1},
+{q:"Pada kasus mobil A-C-D-B, total waktu tempuh t_AB merupakan penjumlahan dari...", opts:["t1 dan t2 (waktu fase A-C dan fase C-B)","v0, v1, dan v2","S/2 dan S/2","t1, t2, dan t3 yang saling tidak berhubungan"], correct:0},
+{q:"Kesimpulan utama dari materi pembahasan soal ini adalah bahwa fisika sebaiknya dipelajari dengan cara...", opts:["Menghafal rumus sebanyak mungkin","Menguasai pemodelan visual terlebih dahulu, baru solusi matematis mengikuti secara logis","Mengerjakan soal tanpa memahami konsep","Mengabaikan grafik dan diagram"], correct:1}
+];
+
+/* ================= STATE ================= */
+const STORAGE_PREFIX = "kuis_mektek13_";
+let identity = {};
+let quizQuestions = [];
+let currentIndex = 0;
+let answers = [];
+
+const screenLocked = document.getElementById('screen-locked');
+const screenIdentity = document.getElementById('screen-identity');
+const screenQuiz = document.getElementById('screen-quiz');
+const screenResult = document.getElementById('screen-result');
+
+function shuffleArray(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function showScreen(el) {
+  [screenLocked, screenIdentity, screenQuiz, screenResult].forEach(s => s.classList.add('hidden'));
+  el.classList.remove('hidden');
+}
+
+document.getElementById('inpTanggal').valueAsDate = new Date();
+
+document.getElementById('btnStart').addEventListener('click', () => {
+  const nama = document.getElementById('inpNama').value.trim();
+  const nim = document.getElementById('inpNim').value.trim();
+  const kelas = document.getElementById('inpKelas').value.trim();
+  const tanggal = document.getElementById('inpTanggal').value;
+
+  if (!nama || !nim || !kelas || !tanggal) {
+    alert('Mohon lengkapi semua data (Nama, NIM, Kelas, Tanggal) sebelum memulai kuis.');
+    return;
+  }
+
+  const key = STORAGE_PREFIX + nim;
+  if (localStorage.getItem(key)) {
+    showScreen(screenLocked);
+    return;
+  }
+
+  identity = { nama, nim, kelas, tanggal };
+
+  // Siapkan soal: acak urutan soal & acak urutan opsi tiap soal
+  const shuffledQuestions = shuffleArray(bankSoal);
+  quizQuestions = shuffledQuestions.map(item => {
+    const optionIndices = shuffleArray([0,1,2,3]);
+    const opts = optionIndices.map(i => item.opts[i]);
+    const correctIndex = optionIndices.indexOf(item.correct);
+    return { q: item.q, opts, correctIndex };
+  });
+
+  answers = new Array(quizQuestions.length).fill(null);
+  currentIndex = 0;
+  showScreen(screenQuiz);
+  renderQuestion();
+});
+
+function renderQuestion() {
+  const total = quizQuestions.length;
+  const item = quizQuestions[currentIndex];
+  document.getElementById('progressBar').style.width = ((currentIndex) / total * 100) + '%';
+  document.getElementById('qMeta').textContent = `Soal ${currentIndex + 1} dari ${total}`;
+  document.getElementById('qText').textContent = item.q;
+
+  const optWrap = document.getElementById('qOptions');
+  optWrap.innerHTML = '';
+  item.opts.forEach((opt, idx) => {
+    const div = document.createElement('div');
+    div.className = 'option' + (answers[currentIndex] === idx ? ' selected' : '');
+    div.textContent = opt;
+    div.addEventListener('click', () => {
+      answers[currentIndex] = idx;
+      renderQuestion();
+    });
+    optWrap.appendChild(div);
+  });
+
+  const btnNext = document.getElementById('btnNext');
+  btnNext.disabled = answers[currentIndex] === null;
+  btnNext.textContent = (currentIndex === total - 1) ? 'Selesai & Lihat Hasil' : 'Selanjutnya';
+}
+
+document.getElementById('btnNext').addEventListener('click', () => {
+  if (answers[currentIndex] === null) return;
+  if (currentIndex < quizQuestions.length - 1) {
+    currentIndex++;
+    renderQuestion();
+  } else {
+    finishQuiz();
+  }
+});
+
+function finishQuiz() {
+  document.getElementById('progressBar').style.width = '100%';
+
+  let score = 0;
+  quizQuestions.forEach((item, idx) => {
+    if (answers[idx] === item.correctIndex) score++;
+  });
+
+  // Kunci kuis untuk NIM ini
+  const key = STORAGE_PREFIX + identity.nim;
+  localStorage.setItem(key, JSON.stringify({ score, total: quizQuestions.length, timestamp: new Date().toISOString() }));
+
+  document.getElementById('resultIdentity').innerHTML = `
+    <div><strong>Nama:</strong> ${escapeHtml(identity.nama)}</div>
+    <div><strong>NIM:</strong> ${escapeHtml(identity.nim)}</div>
+    <div><strong>Kelas:</strong> ${escapeHtml(identity.kelas)}</div>
+    <div><strong>Tanggal:</strong> ${escapeHtml(identity.tanggal)}</div>
+  `;
+
+  document.getElementById('resultNum').textContent = `${score}/${quizQuestions.length}`;
+
+  const table = document.getElementById('reviewTable');
+  let html = '<tr><th>No</th><th>Soal</th><th>Jawaban Anda</th><th>Jawaban Benar</th></tr>';
+  quizQuestions.forEach((item, idx) => {
+    const userAns = answers[idx];
+    const isCorrect = userAns === item.correctIndex;
+    html += `<tr>
+      <td>${idx + 1}</td>
+      <td>${escapeHtml(item.q)}</td>
+      <td class="${isCorrect ? 'correct-cell' : 'wrong-cell'}">${escapeHtml(item.opts[userAns])}</td>
+      <td class="correct-cell">${escapeHtml(item.opts[item.correctIndex])}</td>
+    </tr>`;
+  });
+  table.innerHTML = html;
+
+  showScreen(screenResult);
+}
+
+document.getElementById('btnPrint').addEventListener('click', () => {
+  window.print();
+});
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+// Cek status terkunci saat halaman dimuat jika NIM sudah pernah diisi sebelumnya (opsional, dicek ulang saat klik mulai)
+</script>
+</body>
+</html>
